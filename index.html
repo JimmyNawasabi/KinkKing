@@ -14,10 +14,11 @@
         .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
         .kit-section { background: #f9f9f9; padding: 15px; border-radius: 10px; border: 1px solid #eee; text-align: left; }
         .kit-list { height: 80px; overflow-y: auto; background: white; border: 1px solid #ddd; margin: 5px 0; padding: 5px; font-size: 12px; }
-        .kit-item { display: inline-block; background: #ffeef2; padding: 2px 8px; border-radius: 10px; margin: 2px; border: 1px solid #ffcad4; }
+        .kit-item { display: inline-block; background: #ffeef2; padding: 2px 8px; border-radius: 10px; margin: 2px; border: 1px solid #ffcad4; font-weight: bold; }
         
         input, select { padding: 8px; border: 1px solid #ccc; border-radius: 5px; width: 100%; box-sizing: border-box; }
-        .add-btn { background: #444; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; margin-top: 5px; width: 100%; }
+        .add-btn { background: #444; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; margin-top: 5px; width: 100%; font-weight: bold; }
+        .add-btn:hover { background: #000; }
 
         /* Game Board */
         #game-view { display: none; gap: 20px; }
@@ -25,9 +26,9 @@
         .square { background: #fff; border: 1px solid #ddd; font-size: 8px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; }
         .center { grid-column: 2 / 13; grid-row: 2 / 13; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         
-        .token { width: 18px; height: 18px; border-radius: 50%; position: absolute; transition: 0.4s; border: 2px solid white; z-index: 100; }
-        #ui-panel { width: 350px; background: white; padding: 20px; border-radius: 10px; height: fit-content; }
-        .task-card { background: #fff0f5; border-left: 5px solid var(--p1); padding: 15px; margin-top: 15px; font-size: 15px; color: #111; }
+        .token { width: 18px; height: 18px; border-radius: 50%; position: absolute; transition: 0.4s; border: 2px solid white; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+        #ui-panel { width: 350px; background: white; padding: 20px; border-radius: 10px; height: fit-content; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .task-card { background: #fff0f5; border-left: 5px solid var(--p1); padding: 15px; margin-top: 15px; font-size: 15px; color: #111; line-height: 1.4; }
         .btn-main { background: var(--p1); color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
     </style>
 </head>
@@ -50,33 +51,37 @@
     </div>
 
     <div style="margin-bottom: 15px;">
-        <label>Game Length (Turns):</label> <input type="number" id="turns-input" value="30" style="width:60px">
+        <label>Game Length (Turns):</label> <input type="number" id="turns-input" value="30" style="width:70px">
     </div>
 
     <div class="setup-grid">
         <div class="kit-section">
             <strong>1. Restraints</strong>
             <div id="list-restraints" class="kit-list"></div>
-            <input type="text" id="in-restraints" placeholder="e.g. Silk Rope">
-            <button class="add-btn" onclick="addItem('restraints')">Add Item</button>
+            <div style="display: flex; gap: 4px;">
+                <input type="text" id="in-restraints" placeholder="e.g. Silk Rope">
+                <button class="add-btn" style="width: 60px;" onclick="addItem('restraints')">Add</button>
+            </div>
         </div>
         <div class="kit-section">
-            <strong>2. Sensory</strong>
+            <strong>2. Sensory Deprivation</strong>
             <div id="list-sensory" class="kit-list"></div>
-            <input type="text" id="in-sensory" placeholder="e.g. Blindfold">
-            <button class="add-btn" onclick="addItem('sensory')">Add Item</button>
+            <div style="display: flex; gap: 4px;">
+                <input type="text" id="in-sensory" placeholder="e.g. Blindfold">
+                <button class="add-btn" style="width: 60px;" onclick="addItem('sensory')">Add</button>
+            </div>
         </div>
         <div class="kit-section" style="grid-column: span 2;">
             <strong>3. Toys</strong>
             <div id="list-toys" class="kit-list"></div>
             <div style="display: flex; gap: 10px;">
-                <input type="text" id="in-toys" placeholder="e.g. Flogger">
-                <button class="add-btn" onclick="addItem('toys')" style="width: 150px;">Add Item</button>
+                <input type="text" id="in-toys" placeholder="e.g. Leather Flogger">
+                <button class="add-btn" onclick="addItem('toys')" style="width: 100px;">Add Item</button>
             </div>
         </div>
     </div>
     
-    <button class="btn-main" onclick="initGame()" style="font-size: 18px;">ENTER THE DUNGEON</button>
+    <button class="btn-main" onclick="initGame()" style="font-size: 18px; letter-spacing: 1px;">START GAME</button>
 </div>
 
 <div id="game-view">
@@ -84,12 +89,12 @@
         <div class="center">
             <h2 id="display-turns" style="margin:0">Turn 1</h2>
             <div id="dice-box" style="font-size:40px; margin:10px">🎲</div>
-            <button class="btn-main" onclick="roll()" style="width:auto; padding: 10px 30px;">Roll Dice</button>
+            <button class="btn-main" onclick="roll()" style="width:auto; padding: 10px 40px;">Roll</button>
         </div>
     </div>
     <div id="ui-panel">
         <h3 id="active-p" style="margin-top:0">...</h3>
-        <p id="stats-p" style="font-weight: bold;"></p>
+        <p id="stats-p" style="font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 5px;"></p>
         <div id="task-area"></div>
         <div id="buy-area"></div>
     </div>
@@ -99,19 +104,23 @@
 let players = [], turn = 1, maxTurns = 30, activeIdx = 0, owners = {};
 let kits = { restraints: [], sensory: [], toys: [] };
 
-// TASK DATABASE ENGINE (Sample of 200 activity logic)
+// CORE ACTIVITY TEMPLATES
 const taskTemplates = {
     tier1: [
-        { cat: 'sensory', t: "The MASTER uses the {item} to blindfold the SUBMISSIVE for 3 minutes. The MASTER then teases the SUBMISSIVE's ear with soft whispers." },
-        { cat: 'restraints', t: "The MASTER binds the SUBMISSIVE's wrists using {item}. The SUBMISSIVE must kneel until their next turn." }
+        { cat: 'sensory', t: "The MASTER uses the {item} to blindfold the SUBMISSIVE for 3 minutes. The MASTER then teases the SUBMISSIVE's neck with light breath." },
+        { cat: 'restraints', t: "The MASTER binds the SUBMISSIVE's wrists with the {item}. The SUBMISSIVE must stay in a kneeling position until their next turn." }
+    ],
+    tier2: [
+        { cat: 'toys', t: "The MASTER delivers 10 firm strokes of the {item} to the SUBMISSIVE's thighs. SUBMISSIVE must thank the MASTER after each one." },
+        { cat: 'sensory', t: "The SUBMISSIVE is gagged with the {item} for the next 2 rounds. No speaking is permitted." }
     ],
     tier3: [
-        { cat: 'toys', t: "The MASTER delivers 15 strokes of the {item} to the SUBMISSIVE's backside. The SUBMISSIVE must thank the MASTER after each one." },
-        { cat: 'restraints', t: "The MASTER uses {item} to secure the SUBMISSIVE to a chair. The SUBMISSIVE is not to move while the MASTER explores their body." }
+        { cat: 'toys', t: "The MASTER uses the {item} to tease the SUBMISSIVE's sensitive areas for 5 minutes. No touching allowed from the SUBMISSIVE." },
+        { cat: 'restraints', t: "The MASTER uses the {item} to secure the SUBMISSIVE's ankles to their wrists. They must maintain this position for 5 minutes." }
     ],
     tier4: [
-        { cat: 'toys', t: "The MASTER uses the {item} to bring the SUBMISSIVE to the edge 3 times. Release is only allowed if the MASTER permits it." },
-        { cat: 'sensory', t: "The SUBMISSIVE is gagged with {item} and blindfolded. The MASTER will administer 5 minutes of unknown sensory stimulation." }
+        { cat: 'toys', t: "The MASTER brings the SUBMISSIVE to the edge 3 times using the {item}. Release is only at the MASTER's command." },
+        { cat: 'restraints', t: "The SUBMISSIVE is fully restrained with {item} and {item_alt}. The MASTER chooses their fate for the next 10 minutes." }
     ]
 };
 
@@ -121,15 +130,19 @@ function addItem(cat) {
     if (val) {
         kits[cat].push(val);
         const div = document.getElementById('list-' + cat);
-        div.innerHTML += `<span class="kit-item">${val}</span>`;
+        const span = document.createElement('span');
+        span.className = 'kit-item';
+        span.innerText = val;
+        div.appendChild(span);
         input.value = "";
+        input.focus();
     }
 }
 
 function initGame() {
     players = [
-        { name: document.getElementById('p1-name').value || "P1", gender: document.getElementById('p1-gender').value, cash: 1500, pos: 0, color: '#ff2d55' },
-        { name: document.getElementById('p2-name').value || "P2", gender: document.getElementById('p2-gender').value, cash: 1500, pos: 0, color: '#007aff' }
+        { name: document.getElementById('p1-name').value || "Player 1", gender: document.getElementById('p1-gender').value, cash: 1500, pos: 0, color: '#ff2d55' },
+        { name: document.getElementById('p2-name').value || "Player 2", gender: document.getElementById('p2-gender').value, cash: 1500, pos: 0, color: '#007aff' }
     ];
     maxTurns = parseInt(document.getElementById('turns-input').value);
     
@@ -142,7 +155,7 @@ function initGame() {
 function createBoard() {
     const b = document.getElementById('board');
     let coords = [];
-    // 48 Square Perimeter (13x13 grid)
+    // 48 Square Ring (13x13 outer boundary)
     for(let i=13; i>=1; i--) coords.push({r:13, c:i}); // Bottom
     for(let i=12; i>=1; i--) coords.push({r:i, c:1}); // Left
     for(let i=2; i<=13; i++) coords.push({r:1, c:i}); // Top
@@ -155,11 +168,11 @@ function createBoard() {
         sq.id = 'sq-'+i;
         if(i % 12 === 0) {
             sq.innerHTML = `<strong>${i===0?'GO':i===12?'DUNGEON':i===24?'AFTERCARE':'JAIL'}</strong>`;
-            sq.style.background = "#eee";
+            sq.style.background = "#efefef";
         } else {
             let t = Math.ceil(i/12);
-            sq.innerHTML = `Scenario ${i}<br>$${i*20}`;
-            sq.style.borderBottom = `4px solid ${t===1?'#a8e6cf':t===2?'#ffd3b6':t===3?'#ff8b94':'#6d5b7b'}`;
+            sq.innerHTML = `Scenario ${i}<br>$${i*20 + 50}`;
+            sq.style.borderBottom = `5px solid ${t===1?'#a8e6cf':t===2?'#ffd3b6':t===3?'#ff8b94':'#6d5b7b'}`;
         }
         b.appendChild(sq);
     });
@@ -182,25 +195,29 @@ function handleSquare(pos) {
     taskArea.innerHTML = ""; buyArea.innerHTML = "";
 
     if (owner !== undefined && owner !== activeIdx) {
-        let tier = 'tier' + (Math.ceil(pos/12) || 1);
-        let template = (taskTemplates[tier] || taskTemplates['tier1'])[Math.floor(Math.random() * (taskTemplates[tier] || taskTemplates['tier1']).length)];
+        let tierNum = Math.ceil(pos/12) || 1;
+        let tier = 'tier' + tierNum;
+        let template = (taskTemplates[tier] || taskTemplates['tier1'])[Math.floor(Math.random() * taskTemplates[tier].length)];
         
         let pool = kits[template.cat];
-        let item = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : "their hands";
-        let taskText = template.t.replace('{item}', `<strong>${item}</strong>`);
+        let item = (pool && pool.length > 0) ? pool[Math.floor(Math.random() * pool.length)] : "their fingers";
+        let altItem = (pool && pool.length > 1) ? pool[(pool.indexOf(item) + 1) % pool.length] : "a secondary bind";
+        
+        let taskText = template.t.replace('{item}', `<strong>${item}</strong>`).replace('{item_alt}', `<strong>${altItem}</strong>`);
 
         taskArea.innerHTML = `<div class="task-card">
-            <span style="color:var(--p1)">MASTER: ${players[owner].name}</span> | <span style="color:var(--p2)">SUB: ${players[activeIdx].name}</span><hr>
+            <span style="color:var(--p1); font-weight:bold;">MASTER: ${players[owner].name}</span><br>
+            <span style="color:var(--p2); font-weight:bold;">SUBMISSIVE: ${players[activeIdx].name}</span><hr>
             ${taskText}
         </div>`;
     } else if (owner === undefined && pos % 12 !== 0) {
-        let cost = pos * 20;
-        buyArea.innerHTML = `<button class="btn-main" onclick="buy(${pos},${cost})">Claim Scenario ($${cost})</button>`;
+        let cost = pos * 20 + 50;
+        buyArea.innerHTML = `<button class="btn-main" onclick="buy(${pos},${cost})">Claim for $${cost}</button>`;
     }
 
     activeIdx = activeIdx === 0 ? 1 : 0;
     if(activeIdx === 0) turn++;
-    if(turn > maxTurns) alert("The Game is Complete. Total your pleasure assets!");
+    if(turn > maxTurns) alert("The time has expired. The player with the most assets is the Grand Master!");
     updateUI();
 }
 
@@ -209,7 +226,7 @@ function buy(pos, cost) {
     if(buyer.cash >= cost) {
         buyer.cash -= cost;
         owners[pos] = activeIdx === 0 ? 1 : 0;
-        document.getElementById('sq-'+pos).style.background = buyer.color + '22';
+        document.getElementById('sq-'+pos).style.background = buyer.color + '33';
         updateUI();
     }
 }
@@ -220,14 +237,14 @@ function drawTokens() {
         let t = document.getElementById('tk-'+i) || document.createElement('div');
         t.id = 'tk-'+i; t.className = 'token'; t.style.background = p.color;
         document.getElementById('board').appendChild(t);
-        t.style.left = (sq.offsetLeft + (i*18) + 5) + 'px';
-        t.style.top = (sq.offsetTop + 5) + 'px';
+        t.style.left = (sq.offsetLeft + (i*18) + 5) + "px";
+        t.style.top = (sq.offsetTop + 5) + "px";
     });
 }
 
 function updateUI() {
     document.getElementById('display-turns').innerText = `Turn ${turn}/${maxTurns}`;
-    document.getElementById('active-p').innerText = `${players[activeIdx].name}'s Turn (${players[activeIdx].gender})`;
+    document.getElementById('active-p').innerText = `${players[activeIdx].name}'s Turn`;
     document.getElementById('stats-p').innerText = `${players[0].name}: $${players[0].cash} | ${players[1].name}: $${players[1].cash}`;
 }
 </script>
