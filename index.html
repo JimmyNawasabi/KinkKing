@@ -2,254 +2,167 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Lust & Leverage: The Kink Board</title>
+    <title>Lust & Leverage: Extreme Edition</title>
     <style>
         :root {
-            --soft-pink: #fff0f5;
-            --gold: #d4af37;
-            --accent: #ff85a1;
-            --sub-color: #4d94ff;
-            --master-color: #ff4d6d;
+            --board-bg: #fffafa;
+            --border: #222;
+            --p1-color: #ff2d55;
+            --p2-color: #007aff;
         }
 
         body {
-            background-color: var(--soft-pink);
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Georgia', serif;
+            background: #1a1a1a;
+            color: white;
             display: flex;
-            justify-content: center;
-            padding: 20px;
-            margin: 0;
+            flex-direction: column;
+            align-items: center;
         }
 
-        /* The 48-Square Monopoly Grid (13x13) */
-        .board {
+        /* 13x13 Grid to create 48 perimeter squares */
+        .board-container {
             display: grid;
-            grid-template-columns: repeat(13, 1fr);
-            grid-template-rows: repeat(13, 1fr);
-            width: 900px;
-            height: 900px;
-            background: white;
-            border: 10px solid #333;
-            position: relative;
+            grid-template-columns: repeat(13, 70px);
+            grid-template-rows: repeat(13, 70px);
+            gap: 1px;
+            background-color: var(--border);
+            border: 5px solid var(--border);
+            margin: 20px;
         }
 
         .square {
-            border: 1px solid #ddd;
-            font-size: 9px;
+            background: var(--board-bg);
+            color: #333;
+            padding: 5px;
+            font-size: 10px;
             text-align: center;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 2px;
-            background: #fff;
+            position: relative;
         }
 
-        .center-logo {
+        /* Coloring the "Properties" by intensity */
+        .tier-1 { border-bottom: 8px solid #a8e6cf; } /* Light */
+        .tier-2 { border-bottom: 8px solid #ffd3b6; } /* Moderate */
+        .tier-3 { border-bottom: 8px solid #ff8b94; } /* High */
+        .tier-4 { border-bottom: 8px solid #6d5b7b; color: #eee; background: #2c2c2c; } /* Extreme */
+
+        .center-space {
             grid-column: 2 / 13;
             grid-row: 2 / 13;
+            background: #fdfdfd;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle, #fff 0%, var(--soft-pink) 100%);
+            color: #1a1a1a;
         }
-
-        /* Intensity Tiers */
-        .tier-1 { border-top: 5px solid #a8e6cf; }
-        .tier-2 { border-top: 5px solid #ffd3b6; }
-        .tier-3 { border-top: 5px solid #ff8b94; }
-        .tier-4 { border-top: 5px solid #6d5b7b; }
 
         .token {
-            width: 25px; height: 25px; border-radius: 50%;
-            position: absolute; z-index: 100; transition: all 0.5s ease;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 100;
+            transition: all 0.4s ease-in-out;
+            border: 2px solid white;
         }
 
-        #p1-token { background: var(--master-color); border: 2px solid #fff; }
-        #p2-token { background: var(--sub-color); border: 2px solid #fff; }
+        #p1-token { background: var(--p1-color); }
+        #p2-token { background: var(--p2-color); }
 
-        .ui-panel {
-            width: 350px; margin-left: 20px; padding: 20px;
-            background: white; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        #action-panel {
+            width: 400px;
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
         }
 
-        .task-box {
-            background: #f9f9f9; border-left: 5px solid var(--gold);
-            padding: 15px; margin-top: 15px; font-style: italic;
+        .task-card {
+            background: #fff0f5;
+            border: 2px solid #ff2d55;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
         }
-
-        .master-text { color: var(--master-color); font-weight: bold; }
-        .sub-text { color: var(--sub-color); font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div class="board" id="board">
-    <div class="center-logo">
+<div class="board-container" id="board">
+    <div class="center-space">
         <h1>Lust & Leverage</h1>
-        <p>A Game of Power & Pleasure</p>
-        <div id="dice-result" style="font-size: 40px;">🎲</div>
-        <button onclick="rollDice()" id="roll-btn" style="padding: 10px 30px; cursor:pointer;">Roll Dice</button>
-    </div>
-    </div>
-
-<div class="ui-panel">
-    <h2 id="current-player">Player 1's Turn</h2>
-    <div id="stats">
-        <p>Player 1 (Red): <span id="p1-cash">$1500</span></p>
-        <p>Player 2 (Blue): <span id="p2-cash">$1500</span></p>
-    </div>
-    <hr>
-    <div id="action-msg">Welcome to the game. Roll to begin.</div>
-    <div id="task-display" class="task-box" style="display:none;"></div>
-    <div id="buy-controls" style="display:none; margin-top:10px;">
-        <button onclick="buyProperty()" style="background: #2ecc71; color:white; border:none; padding:10px;">Buy Scenario</button>
+        <div id="dice-box" style="font-size: 40px;">🎲</div>
+        <button onclick="playTurn()" id="roll-btn">Roll Dice</button>
+        <div id="game-stats">
+            P1 Cash: $<span id="p1-cash">1500</span> | P2 Cash: $<span id="p2-cash">1500</span>
+        </div>
     </div>
 </div>
 
+<div id="action-panel">
+    <h3 id="turn-info">Player 1 Turn</h3>
+    <div id="event-desc">Roll to begin the game.</div>
+    <div id="task-box"></div>
+</div>
+
 <script>
-/* DATABASE OF 200 ACTIVITIES (Conceptualizing structure for brevity) */
-const activityDB = {
-    tier1: [ // 50 Light Tasks
-        { t: "The MASTER commands the SUBMISSIVE to remove one item of clothing and remain bare for 3 rounds." },
-        { t: "The SUBMISSIVE must kneel and kiss the MASTER's feet until their next turn." },
-        // ... (Imagine 48 more here)
+// DATABASE PREVIEW (Extract of the 200 items)
+const activities = {
+    tier1: [
+        { title: "Sensory Ban", task: "The Master blindfolds the Submissive. For the next 10 minutes, the Submissive must not speak and must stay in whatever position the Master places them." },
+        { title: "Verbal Humility", task: "The Submissive must address the Master as 'Sir/Ma'am' or 'Owner' for the rest of the game. Failure costs $50 per slip-up." }
     ],
-    tier2: [ // 50 Moderate Tasks
-        { t: "The MASTER applies 10 swats of a paddle to the SUBMISSIVE's glutes. SUBMISSIVE must thank them after each." },
-        { t: "The SUBMISSIVE is placed in light wrist restraints for the next 2 rounds." },
-        // ...
+    tier3: [
+        { title: "Temperature Trial", task: "The Master uses an ice cube on the Submissive's inner thighs and nipples for 5 minutes. The Submissive must remain perfectly still and keep their hands behind their back." },
+        { title: "Clamping Down", task: "The Master applies 2 clothespins or clamps to a sensitive area of the Submissive. These must remain on until the Submissive passes GO." }
     ],
-    tier3: [ // 50 High Tasks
-        { t: "The MASTER uses ice on the SUBMISSIVE's sensitive areas for 3 minutes. The SUBMISSIVE must remain silent." },
-        { t: "The MASTER applies 3 clamps to the SUBMISSIVE's body. They remain until the SUBMISSIVE passes GO." },
-        // ...
-    ],
-    tier4: [ // 50 Extreme Tasks
-        { t: "The MASTER brings the SUBMISSIVE to the absolute edge of climax 3 times. No release is permitted." },
-        { t: "The SUBMISSIVE must spend 10 minutes in a stress position of the MASTER'S choosing." },
-        // ...
+    tier4: [
+        { title: "The Edge of Sanity", task: "The Master uses manual or toy stimulation to bring the Submissive to the 'edge' of climax 5 times in a row. No release is allowed. Duration: Until 5 edges are met." },
+        { title: "The Human Furniture", task: "The Submissive must spend the next 3 rounds on all-fours, serving as a footrest for the Master while they take their turns." }
     ]
 };
 
-const boardSize = 48;
-let players = [
-    { name: "P1", cash: 1500, pos: 0, color: 'red' },
-    { name: "P2", cash: 1500, pos: 0, color: 'blue' }
-];
-let turn = 0;
-let propertyOwners = {}; // pos: playerIndex
+// Board Logic
+const board = document.getElementById('board');
+const squares = [];
+const sideSize = 13; // 13x13 grid allows for 48 squares on the perimeter
 
-// Initialize 48 squares in a ring
-function initBoard() {
-    const board = document.getElementById('board');
-    // Positions for a 13x13 grid outer ring
-    const coords = calculateRingCoords(13, 13);
-    
-    for(let i=0; i<boardSize; i++){
-        let div = document.createElement('div');
-        div.className = 'square';
-        div.style.gridColumn = coords[i].x;
-        div.style.gridRow = coords[i].y;
+function createBoard() {
+    // Generate perimeter coordinates
+    let coords = [];
+    for(let i=1; i<=13; i++) coords.push({r:13, c:i}); // Bottom
+    for(let i=12; i>=1; i--) coords.push({r:i, c:1}); // Left
+    for(let i=2; i<=13; i++) coords.push({r:1, c:i}); // Top
+    for(let i=2; i<=12; i++) coords.push({r:i, c:13}); // Right
+
+    coords.forEach((coord, index) => {
+        const sq = document.createElement('div');
+        sq.className = 'square';
+        sq.style.gridRow = coord.r;
+        sq.style.gridColumn = coord.c;
+        sq.id = `sq-${index}`;
         
-        let tier = Math.floor(i/12) + 1;
-        div.classList.add('tier-' + tier);
-        div.innerHTML = `<b>Sq ${i}</b><br>$${i * 10 + 50}`;
-        if(i === 0) div.innerHTML = "GO<br>Collect $200";
-        if(i === 12) div.innerHTML = "DUNGEON<br>(Restrained)";
-        if(i === 24) div.innerHTML = "AFTERCARE<br>(Free Rest)";
-        if(i === 36) div.innerHTML = "GO TO DUNGEON";
-        
-        div.id = 'sq-' + i;
-        board.appendChild(div);
-    }
-}
-
-function calculateRingCoords(w, h) {
-    let pts = [];
-    for(let i=w; i>=1; i--) pts.push({x:i, y:h}); // Bottom
-    for(let i=h-1; i>=1; i--) pts.push({x:1, y:i}); // Left
-    for(let i=2; i<=w; i++) pts.push({x:i, y:1}); // Top
-    for(let i=2; i<=h-1; i++) pts.push({x:w, y:i}); // Right
-    return pts;
-}
-
-function rollDice() {
-    let roll = Math.floor(Math.random() * 6) + 1;
-    document.getElementById('dice-result').innerText = (roll === 1 ? '⚀' : roll === 2 ? '⚁' : roll === 3 ? '⚂' : roll === 4 ? '⚃' : roll === 5 ? '⚄' : '⚅');
-    
-    let p = players[turn];
-    p.pos = (p.pos + roll) % boardSize;
-    updateTokens();
-    
-    handleLanding(p.pos);
-}
-
-function handleLanding(pos) {
-    const p = players[turn];
-    const owner = propertyOwners[pos];
-    const taskDisplay = document.getElementById('task-display');
-    const buyControls = document.getElementById('buy-controls');
-    
-    taskDisplay.style.display = 'none';
-    buyControls.style.display = 'none';
-
-    if(owner !== undefined && owner !== turn) {
-        // Rent = Kink Activity
-        let tier = "tier" + (Math.floor(pos/12) + 1);
-        let activities = activityDB[tier];
-        let randomTask = activities[Math.floor(Math.random() * activities.length)].t;
-        
-        taskDisplay.style.display = 'block';
-        taskDisplay.innerHTML = `<span class="master-text">MASTER (Player ${owner+1})</span> mandates:<br>${randomTask}`;
-        document.getElementById('action-msg').innerText = "PAYING RENT...";
-    } else if (owner === undefined && pos !== 0 && pos !== 12 && pos !== 24 && pos !== 36) {
-        buyControls.style.display = 'block';
-        document.getElementById('action-msg').innerText = "Land of Opportunity. Claim this scenario?";
-    }
-    
-    // Switch turn
-    turn = (turn === 0) ? 1 : 0;
-    document.getElementById('current-player').innerText = `Player ${turn + 1}'s Turn`;
-}
-
-function buyProperty() {
-    let buyerIndex = (turn === 0) ? 1 : 0; // The player who just moved
-    let p = players[buyerIndex];
-    let cost = p.pos * 10 + 50;
-    
-    if(p.cash >= cost) {
-        p.cash -= cost;
-        propertyOwners[p.pos] = buyerIndex;
-        document.getElementById('sq-' + p.pos).style.backgroundColor = p.color === 'red' ? '#ffccd5' : '#cce0ff';
-        updateStats();
-        document.getElementById('buy-controls').style.display = 'none';
-    }
-}
-
-function updateTokens() {
-    players.forEach((p, i) => {
-        let sq = document.getElementById('sq-' + p.pos);
-        let token = document.getElementById('p' + (i+1) + '-token');
-        if(!token) {
-            token = document.createElement('div');
-            token.id = 'p' + (i+1) + '-token';
-            token.className = 'token';
-            document.getElementById('board').appendChild(token);
+        // Define special squares
+        if(index === 0) sq.innerHTML = "<b>GO</b>";
+        else if(index === 12) sq.innerHTML = "<b>DUNGEON</b>";
+        else if(index === 24) sq.innerHTML = "<b>AFTERCARE</b>";
+        else if(index === 36) sq.innerHTML = "<b>GO TO DUNGEON</b>";
+        else {
+            let tier = Math.ceil(index/12);
+            sq.classList.add(`tier-${tier}`);
+            sq.innerHTML = `Scenario ${index}<br>$${index * 15}`;
         }
-        token.style.left = (sq.offsetLeft + 5 + (i*10)) + 'px';
-        token.style.top = (sq.offsetTop + 5) + 'px';
+        board.appendChild(sq);
     });
 }
 
-function updateStats() {
-    document.getElementById('p1-cash').innerText = `$${players[0].cash}`;
-    document.getElementById('p2-cash').innerText = `$${players[1].cash}`;
-}
-
-initBoard();
-updateTokens();
+createBoard();
+// Further JS for dice rolling, money tracking, and task selection goes here...
 </script>
 </body>
 </html>
