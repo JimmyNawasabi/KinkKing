@@ -2,251 +2,241 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Lust & Leverage: Custom Edition</title>
+    <title>Lust & Leverage: Inventory Edition</title>
     <style>
         :root {
-            --bg: #121212;
-            --panel: #ffffff;
+            --bg: #fffafa;
             --p1-color: #ff2d55;
             --p2-color: #007aff;
-            /* Squares are 20% smaller (approx 55px from 70px) */
             --sq-size: 56px; 
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: var(--bg);
-            color: white;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-        }
+        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #333; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        
+        /* Setup Screens */
+        .setup-container { background: white; padding: 30px; border-radius: 15px; width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .setup-section { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .setup-container h2 { color: var(--p1-color); margin-top: 0; }
+        
+        .inventory-grid { display: grid; grid-template-columns: 1fr 1fr; text-align: left; gap: 10px; font-size: 14px; }
+        .inventory-grid label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
-        /* Lobby Styles */
-        #lobby {
-            background: white; color: #333; padding: 30px; border-radius: 15px; width: 400px; text-align: center;
-        }
-        input, select { margin: 10px; padding: 8px; width: 80%; }
+        /* Board Layout */
+        #game-view { display: none; gap: 20px; }
+        .board { display: grid; grid-template-columns: repeat(13, var(--sq-size)); grid-template-rows: repeat(13, var(--sq-size)); background: #222; border: 4px solid #444; }
+        .square { background: #fff; border: 1px solid #ddd; font-size: 8px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; }
+        .center { grid-column: 2 / 13; grid-row: 2 / 13; background: #fdfdfd; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
-        /* Game Layout */
-        #game-container { display: none; gap: 20px; }
-
-        .board {
-            display: grid;
-            grid-template-columns: repeat(13, var(--sq-size));
-            grid-template-rows: repeat(13, var(--sq-size));
-            background: #222;
-            border: 4px solid #444;
-        }
-
-        .square {
-            background: #fff; color: #222; font-size: 8px; text-align: center;
-            display: flex; flex-direction: column; justify-content: center;
-            border: 1px solid #ddd; position: relative; overflow: hidden;
-        }
-
-        .center {
-            grid-column: 2 / 13; grid-row: 2 / 13;
-            background: #fdfdfd; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; color: #111;
-        }
-
-        /* Property Tiers */
         .tier-1 { border-bottom: 4px solid #a8e6cf; }
         .tier-2 { border-bottom: 4px solid #ffd3b6; }
         .tier-3 { border-bottom: 4px solid #ff8b94; }
         .tier-4 { border-bottom: 4px solid #6d5b7b; }
 
-        .token {
-            width: 22px; height: 22px; border-radius: 50%;
-            position: absolute; z-index: 100; transition: 0.4s; border: 2px solid white;
-        }
-
-        #ui-panel {
-            width: 320px; background: white; color: #333; padding: 20px; border-radius: 10px;
-        }
-
-        .task-card {
-            background: #fff0f5; border: 2px solid #ff2d55; padding: 12px; margin-top: 15px;
-            font-size: 14px; line-height: 1.4;
-        }
+        .token { width: 20px; height: 20px; border-radius: 50%; position: absolute; transition: 0.4s; border: 2px solid white; z-index: 100; }
+        
+        #ui-panel { width: 350px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .task-card { background: #fdf2f4; border-left: 5px solid var(--p1-color); padding: 15px; margin-top: 15px; font-size: 14px; }
+        button { background: var(--p1-color); color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
 
-<div id="lobby">
-    <h2>Game Settings</h2>
-    <input type="text" id="p1-name" placeholder="Player 1 Name">
-    <select id="p1-gender"><option value="Male">Male</option><option value="Female">Female</option><option value="NB">Non-Binary</option></select>
-    <input type="text" id="p2-name" placeholder="Player 2 Name">
-    <select id="p2-gender"><option value="Male">Male</option><option value="Female">Female</option><option value="NB">Non-Binary</option></select>
-    <br>
-    <label>Game Length (Total Turns):</label>
-    <input type="number" id="max-turns" value="40" min="10">
-    <button onclick="startGame()" style="background: #ff2d55; color:white; border:none; padding:15px; width:80%; cursor:pointer; font-weight:bold;">START GAME</button>
+<div id="setup-screen" class="setup-container">
+    <h2>Game Setup</h2>
+    
+    <div class="setup-section">
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <input type="text" id="p1-name" placeholder="Player 1 Name" style="flex:2;">
+            <select id="p1-gender" style="flex:1;"><option>Male</option><option>Female</option><option>NB</option></select>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <input type="text" id="p2-name" placeholder="Player 2 Name" style="flex:2;">
+            <select id="p2-gender" style="flex:1;"><option>Male</option><option>Female</option><option>NB</option></select>
+        </div>
+    </div>
+
+    <div class="setup-section">
+        <label>Game Length (Total Turns):</label>
+        <input type="number" id="game-turns" value="30" style="width: 50px;">
+    </div>
+
+    <div class="setup-section">
+        <strong>Select Your Available Kit:</strong>
+        <div class="inventory-grid">
+            <label><input type="checkbox" class="kit" value="rope"> Rope</label>
+            <label><input type="checkbox" class="kit" value="cuffs"> Cuffs</label>
+            <label><input type="checkbox" class="kit" value="tape"> Tape</label>
+            <label><input type="checkbox" class="kit" value="blindfold"> Blindfold</label>
+            <label><input type="checkbox" class="kit" value="gag"> Gag</label>
+            <label><input type="checkbox" class="kit" value="flogger"> Flogger</label>
+            <label><input type="checkbox" class="kit" value="cane"> Cane</label>
+            <label><input type="checkbox" class="kit" value="vibrator"> Toys/Dildos</label>
+            <label><input type="checkbox" class="kit" value="ice"> Ice/Wax</label>
+        </div>
+    </div>
+
+    <button onclick="initGame()" style="width:100%; padding:15px; font-size:18px;">ENTER THE DUNGEON</button>
 </div>
 
-<div id="game-container">
+<div id="game-view">
     <div class="board" id="board">
         <div class="center">
-            <h2 id="turn-counter">Turn: 1</h2>
-            <div id="dice" style="font-size:30px;">🎲</div>
-            <button id="roll-btn" onclick="takeTurn()" style="padding:10px 20px;">Roll Dice</button>
+            <h1 style="margin:0; font-size:24px;">L&L</h1>
+            <div id="turn-info" style="font-weight:bold;">Turn 1</div>
+            <div id="dice-val" style="font-size:30px; margin:10px;">🎲</div>
+            <button onclick="roll()">Roll Dice</button>
         </div>
-        </div>
+    </div>
 
     <div id="ui-panel">
-        <h3 id="current-player">Waiting...</h3>
-        <p id="cash-display"></p>
-        <div id="action-text">Roll to start.</div>
+        <h3 id="current-player">...</h3>
+        <p id="balances"></p>
+        <div id="event-log">Game Start.</div>
         <div id="task-area"></div>
-        <div id="buy-btn-area"></div>
+        <div id="buy-controls"></div>
     </div>
 </div>
 
 <script>
 let players = [];
 let turnCount = 1;
-let maxTurns = 40;
-let activePlayerIndex = 0;
-let owners = {}; // index: playerIndex
+let maxTurns = 30;
+let activeIndex = 0;
+let inventory = [];
+let owners = {};
 
-// SAMPLE DATABASE OF SPECIFIC CHALLENGES
-const activities = {
-    tier1: [
-        { title: "The Silk Restraint", how: "Master uses a soft tie or silk scarf.", what: "Bind the Submissive's wrists to their chair.", duration: "Until their next turn." },
-        { title: "Sensory Warmup", how: "Master uses fingertips or a feather.", what: "Trace the Submissive's most sensitive areas while they keep eyes closed.", duration: "3 minutes." }
-    ],
-    tier2: [
-        { title: "Impact Introduction", how: "Master uses an open palm.", what: "Deliver 15 measured swats to the Submissive's bare glutes. Submissive must count each one.", duration: "Until 15 swats are completed." },
-        { title: "Position Lock", how: "Body positioning.", what: "Submissive must kneel at the Master's feet while the Master takes their turn.", duration: "1 Full Round." }
-    ],
-    tier3: [
-        { title: "Temperature Shock", how: "Master uses 2 ice cubes.", what: "Hold ice against the Submissive's nipples or inner thighs. They must not make a sound.", duration: "Until ice melts." },
-        { title: "Clamped Control", how: "2 Clothespins or clamps.", what: "Apply to the Submissive's chest or thighs. They must remain attached.", duration: "Next 2 Turns." }
-    ],
-    tier4: [
-        { title: "The Long Edge", how: "Manual or Toy stimulation.", what: "Bring the Submissive to the brink of orgasm 3 times. Stop immediately each time. No climax allowed.", duration: "Success on 3rd edge." },
-        { title: "Restrained Sight", how: "Blindfold and Bondage.", what: "Fully restrain the Submissive (hands/feet) and blindfold them. Master teases at will.", duration: "15 Minutes." }
-    ]
-};
+// TASK DATABASE ENGINE
+const rawTasks = [
+    { kit: "rope", tier: 2, t: "The MASTER uses rope to bind the SUBMISSIVE's ankles together. They must remain bound for 2 rounds." },
+    { kit: "blindfold", tier: 1, t: "The MASTER blindfolds the SUBMISSIVE. The MASTER then teases the SUBMISSIVE's neck with breath for 3 minutes." },
+    { kit: "flogger", tier: 3, t: "The MASTER delivers 30 rhythmic strokes of the flogger to the SUBMISSIVE's back/thighs." },
+    { kit: "gag", tier: 4, t: "The MASTER secures a gag on the SUBMISSIVE. The SUBMISSIVE must remain silent and subservient for 15 minutes." },
+    { kit: "vibrator", tier: 4, t: "The MASTER uses a toy to bring the SUBMISSIVE to the brink of climax 5 times. No release." },
+    { kit: "ice", tier: 2, t: "The MASTER runs ice over the SUBMISSIVE's torso. The SUBMISSIVE must thank the MASTER after every touch." },
+    { kit: "cuffs", tier: 3, t: "The MASTER cuffs the SUBMISSIVE's hands behind their back until they pass GO." },
+    { kit: "none", tier: 1, t: "The MASTER demands the SUBMISSIVE remove all clothing except underwear and bow deeply." }
+];
 
-function startGame() {
+function initGame() {
     players = [
         { name: document.getElementById('p1-name').value || "P1", gender: document.getElementById('p1-gender').value, cash: 1500, pos: 0, color: '#ff2d55' },
         { name: document.getElementById('p2-name').value || "P2", gender: document.getElementById('p2-gender').value, cash: 1500, pos: 0, color: '#007aff' }
     ];
-    maxTurns = parseInt(document.getElementById('max-turns').value);
-    document.getElementById('lobby').style.display = 'none';
-    document.getElementById('game-container').style.display = 'flex';
-    createBoard();
+    maxTurns = parseInt(document.getElementById('game-turns').value);
+    
+    // Get Checked Inventory
+    document.querySelectorAll('.kit:checked').forEach(el => inventory.push(el.value));
+    inventory.push("none"); // Default for tasks requiring no items
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-view').style.display = 'flex';
+
+    buildBoard();
     updateUI();
 }
 
-function createBoard() {
+function buildBoard() {
     const b = document.getElementById('board');
     let coords = [];
-    for(let i=13; i>=1; i--) coords.push({r:13, c:i}); // Bottom side
-    for(let i=12; i>=1; i--) coords.push({r:i, c:1}); // Left side
-    for(let i=2; i<=13; i++) coords.push({r:1, c:i}); // Top side
-    for(let i=2; i<=12; i++) coords.push({r:i, c:13}); // Right side
+    // Standard Monopoly layout calculation for 48 squares (13x13 grid)
+    for(let i=13; i>=1; i--) coords.push({r:13, c:i}); // Bottom
+    for(let i=12; i>=1; i--) coords.push({r:i, c:1}); // Left
+    for(let i=2; i<=13; i++) coords.push({r:1, c:i}); // Top
+    for(let i=2; i<=12; i++) coords.push({r:i, c:13}); // Right
 
     coords.forEach((c, i) => {
         let sq = document.createElement('div');
         sq.className = 'square';
         sq.style.gridRow = c.r;
         sq.style.gridColumn = c.c;
-        sq.id = 'sq-'+i;
-        
-        if(i===0) sq.innerHTML = "<b>GO</b>";
-        else if(i===12) sq.innerHTML = "<b>DUNGEON</b>";
-        else if(i===24) sq.innerHTML = "<b>AFTERCARE</b>";
-        else if(i===36) sq.innerHTML = "<b>JAIL</b>";
-        else {
-            let tier = Math.ceil(i/12);
-            sq.classList.add('tier-'+tier);
-            sq.innerHTML = `Scenario ${i}<br>$${i*10 + 50}`;
+        sq.id = 'sq-' + i;
+        if(i % 12 !== 0) {
+            let t = Math.ceil(i/12);
+            sq.classList.add('tier-'+t);
+            sq.innerHTML = `Prop ${i}<br>$${i*10 + 50}`;
+        } else {
+            sq.innerHTML = i===0 ? "<b>GO</b>" : i===12 ? "<b>DUNGEON</b>" : i===24 ? "<b>REST</b>" : "<b>JAIL</b>";
         }
         b.appendChild(sq);
     });
-    moveToken(0); moveToken(1);
+    updateTokens();
 }
 
-function takeTurn() {
-    let p = players[activePlayerIndex];
+function roll() {
     let roll = Math.floor(Math.random() * 6) + 1;
-    document.getElementById('dice').innerText = roll;
+    document.getElementById('dice-val').innerText = roll;
     
+    let p = players[activeIndex];
     p.pos = (p.pos + roll) % 48;
-    moveToken(activePlayerIndex);
+    updateTokens();
     
-    let owner = owners[p.pos];
-    let buyArea = document.getElementById('buy-btn-area');
-    let taskArea = document.getElementById('task-area');
-    buyArea.innerHTML = "";
+    handleLanding(p.pos);
+}
+
+function handleLanding(pos) {
+    const p = players[activeIndex];
+    const owner = owners[pos];
+    const taskArea = document.getElementById('task-area');
+    const buyArea = document.getElementById('buy-controls');
+    
     taskArea.innerHTML = "";
+    buyArea.innerHTML = "";
 
-    if (owner !== undefined && owner !== activePlayerIndex) {
-        // Rent is a challenge
-        let tierNum = Math.ceil(p.pos/12) || 1;
-        let pool = activities['tier'+tierNum];
-        let challenge = pool[Math.floor(Math.random() * pool.length)];
+    if (owner !== undefined && owner !== activeIndex) {
+        // Find task matching available inventory and square tier
+        let tier = Math.ceil(pos/12) || 1;
+        let validTasks = rawTasks.filter(t => inventory.includes(t.kit) && t.tier === tier);
+        let task = validTasks[Math.floor(Math.random() * validTasks.length)] || rawTasks[7];
         
-        taskArea.innerHTML = `
-            <div class="task-card">
-                <strong>MASTER: ${players[owner].name}</strong><br>
-                <strong>SUBMISSIVE: ${p.name}</strong><hr>
-                <b>Activity:</b> ${challenge.title}<br>
-                <b>How:</b> ${challenge.how}<br>
-                <b>What:</b> ${challenge.what}<br>
-                <b>Duration:</b> ${challenge.duration}
-            </div>`;
-    } else if (owner === undefined && p.pos % 12 !== 0) {
-        let cost = p.pos * 10 + 50;
-        buyArea.innerHTML = `<button onclick="buyProperty(${p.pos}, ${cost})" style="width:100%; padding:10px;">Claim Scenario ($${cost})</button>`;
+        taskArea.innerHTML = `<div class="task-card">
+            <strong>MASTER: ${players[owner].name}</strong><br>
+            <strong>SUBMISSIVE: ${p.name}</strong><hr>
+            ${task.t}
+        </div>`;
+        document.getElementById('event-log').innerText = "RENT DUE: Perform the task!";
+    } else if (owner === undefined && pos % 12 !== 0) {
+        let cost = pos * 10 + 50;
+        buyArea.innerHTML = `<button onclick="buyProp(${pos}, ${cost})">Claim Scenario ($${cost})</button>`;
+        document.getElementById('event-log').innerText = "Unclaimed territory.";
     }
 
-    // Advance turn logic
-    activePlayerIndex = activePlayerIndex === 0 ? 1 : 0;
-    if(activePlayerIndex === 0) turnCount++;
-    
-    if(turnCount > maxTurns) {
-        alert("Game Over! The player with the most assets wins.");
-        location.reload();
-    }
+    activeIndex = activeIndex === 0 ? 1 : 0;
+    if(activeIndex === 0) turnCount++;
+    if(turnCount > maxTurns) alert("Game Over!");
     updateUI();
 }
 
-function buyProperty(pos, cost) {
-    let pIdx = activePlayerIndex === 0 ? 1 : 0; // The player who just moved
-    if(players[pIdx].cash >= cost) {
-        players[pIdx].cash -= cost;
-        owners[pos] = pIdx;
-        document.getElementById('sq-'+pos).style.background = players[pIdx].color + "44";
-        document.getElementById('buy-btn-area').innerHTML = "Purchased!";
+function buyProp(pos, cost) {
+    let buyer = players[activeIndex === 0 ? 1 : 0];
+    if(buyer.cash >= cost) {
+        buyer.cash -= cost;
+        owners[pos] = activeIndex === 0 ? 1 : 0;
+        document.getElementById('sq-'+pos).style.background = buyer.color + "22";
         updateUI();
+        document.getElementById('buy-controls').innerHTML = "Purchased!";
     }
 }
 
-function moveToken(idx) {
-    let p = players[idx];
-    let sq = document.getElementById('sq-'+p.pos);
-    let t = document.getElementById('token-'+idx);
-    if(!t) {
-        t = document.createElement('div');
-        t.id = 'token-'+idx;
-        t.className = 'token';
-        t.style.backgroundColor = p.color;
-        document.getElementById('board').appendChild(t);
-    }
-    t.style.left = (sq.offsetLeft + (idx*15)) + "px";
-    t.style.top = (sq.offsetTop + 10) + "px";
+function updateTokens() {
+    players.forEach((p, i) => {
+        let sq = document.getElementById('sq-' + p.pos);
+        let t = document.getElementById('token-' + i);
+        if(!t) {
+            t = document.createElement('div');
+            t.id = 'token-'+i; t.className = 'token';
+            t.style.background = p.color;
+            document.getElementById('board').appendChild(t);
+        }
+        t.style.left = (sq.offsetLeft + (i*15) + 5) + "px";
+        t.style.top = (sq.offsetTop + 5) + "px";
+    });
 }
 
 function updateUI() {
-    document.getElementById('turn-counter').innerText = `Turn: ${turnCount} / ${maxTurns}`;
-    document.getElementById('current-player').innerText = `${players[activePlayerIndex].name}'s Turn (${players[activePlayerIndex].gender})`;
-    document.getElementById('cash-display').innerText = `${players[0].name}: $${players[0].cash} | ${players[1].name}: $${players[1].cash}`;
+    document.getElementById('turn-info').innerText = `Turn ${turnCount} / ${maxTurns}`;
+    document.getElementById('current-player').innerText = `${players[activeIndex].name}'s Turn`;
+    document.getElementById('balances').innerText = `${players[0].name}: $${players[0].cash} | ${players[1].name}: $${players[1].cash}`;
 }
 </script>
 </body>
