@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Bound & Boarded Game</title>
+    <style>
+        :root {
+            --bg: #fff5f8;
+            --primary: #ff85a1;
+            --secondary: #fbb1bd;
+            --accent: #9b59b6;
+            --board-size: 600px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #444;
+        }
+
+        #setup-screen {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .game-container {
+            display: none;
+            flex-direction: row;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* The Board */
+        #board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            width: var(--board-size);
+            height: var(--board-size);
+            background: #fff;
+            border: 5px solid var(--secondary);
+            position: relative;
+        }
+
+        .square {
+            border: 1px solid #eee;
+            padding: 5px;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .square.scenario { background: #fffcfd; }
+        .square.special { background: #f0e6ff; font-weight: bold; }
+        .owner-tag { font-size: 8px; font-weight: bold; color: var(--accent); }
+
+        /* Tokens */
+        .token {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            position: absolute;
+            transition: all 0.5s ease;
+            z-index: 10;
+            border: 2px solid white;
+        }
+
+        #p1-token { background: #ff4d6d; }
+        #p2-token { background: #4d94ff; }
+
+        /* UI */
+        #controls {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .btn:disabled { background: #ccc; }
+
+        #log {
+            height: 150px;
+            overflow-y: auto;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen">
+        <h2>Welcome to Bound & Boarded</h2>
+        <p>Set your identities to customize the challenges.</p>
+        <div>
+            Player 1: <input type="text" id="p1-name" placeholder="Name"> 
+            <select id="p1-gender"><option>Male</option><option>Female</option><option>Non-binary</option></select>
+        </div><br>
+        <div>
+            Player 2: <input type="text" id="p2-name" placeholder="Name"> 
+            <select id="p2-gender"><option>Male</option><option>Female</option><option>Non-binary</option></select>
+        </div><br>
+        <button class="btn" onclick="startGame()">Begin the Tease</button>
+    </div>
+
+    <div class="game-container" id="game-ui">
+        <div id="board">
+            </div>
+
+        <div id="controls">
+            <h3 id="turn-display">Player 1's Turn</h3>
+            <p>Pleasure Credits: <span id="credits">500</span></p>
+            <button id="roll-btn" class="btn" onclick="takeTurn()">Roll Dice</button>
+            <div id="action-area"></div>
+            <div id="log"></div>
+        </div>
+    </div>
+
+<script>
+    const boardData = [
+        { name: "Start", type: "special", cost: 0 },
+        { name: "Light Tease", type: "scenario", cost: 60, task: "3 minutes of blindfolded touch." },
+        { name: "Truth or Dare", type: "special", cost: 0 },
+        { name: "Feather Play", type: "scenario", cost: 100, task: "Owner uses a feather/soft touch on a sensitive area of their choice." },
+        { name: "Escape Bondage", type: "special", cost: 0 },
+        { name: "The Dungeon", type: "special", cost: 0 }, // Jail
+        { name: "Heavy Petting", type: "scenario", cost: 140, task: "Hand stimulation through clothing for 2 minutes." },
+        { name: "Ice & Fire", type: "scenario", cost: 180, task: "Use something cold or warm on the partner's chest." },
+        { name: "Challenge Square", type: "special", cost: 0 },
+        { name: "Restraint Station", type: "scenario", cost: 220, task: "Hands tied behind back for 2 rounds." },
+        { name: "Sensory Overload", type: "scenario", cost: 260, task: "Earplugs and blindfold for the next 5 minutes." },
+        { name: "Free Tease", type: "special", cost: 0 },
+        { name: "The Gilded Cage", type: "scenario", cost: 300, task: "Owner's choice: 5 minutes of intense oral teasing, no release." },
+        { name: "Nipple Play", type: "scenario", cost: 350, task: "Clamps or intense manual stimulation for 3 minutes." },
+        { name: "Truth or Dare", type: "special", cost: 0 },
+        { name: "The Altar", type: "scenario", cost: 400, task: "Total submission: Spend 10 minutes in a position of the owner's choosing." },
+        { name: "Edge of Glory", type: "scenario", cost: 500, task: "Bring to the brink of climax twice, then stop completely." },
+        { name: "Go To Dungeon", type: "special", cost: 0 }
+    ];
+
+    let players = [
+        { name: "", gender: "", pos: 0, credits: 1500, jailRounds: 0 },
+        { name: "", gender: "", pos: 0, credits: 1500, jailRounds: 0 }
+    ];
+    let turn = 0;
+    let squareOwners = {};
+
+    function startGame() {
+        players[0].name = document.getElementById('p1-name').value || "Player 1";
+        players[0].gender = document.getElementById('p1-gender').value;
+        players[1].name = document.getElementById('p2-name').value || "Player 2";
+        players[1].gender = document.getElementById('p2-gender').value;
+
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'flex';
+        
+        initBoard();
+        updateUI();
+    }
+
+    function initBoard() {
+        const boardEl = document.getElementById('board');
+        boardData.forEach((sq, i) => {
+            let div = document.createElement('div');
+            div.className = `square ${sq.type}`;
+            div.id = `sq-${i}`;
+            div.innerHTML = `<strong>${sq.name}</strong><br>${sq.cost > 0 ? '$'+sq.cost : ''}`;
+            boardEl.appendChild(div);
+        });
+
+        // Add tokens
+        let p1t = document.createElement('div'); p1t.id = "p1-token"; p1t.className = "token";
+        let p2t = document.createElement('div'); p2t.id = "p2-token"; p2t.className = "token";
+        boardEl.appendChild(p1t);
+        boardEl.appendChild(p2t);
+        moveToken(0, 0); moveToken(1, 0);
+    }
+
+    function moveToken(pIdx, pos) {
+        const sq = document.getElementById(`sq-${pos}`);
+        const token = document.getElementById(`p${pIdx+1}-token`);
+        token.style.left = (sq.offsetLeft + 10 + (pIdx*5)) + "px";
+        token.style.top = (sq.offsetTop + 10) + "px";
+    }
+
+    function log(msg) {
+        const l = document.getElementById('log');
+        l.innerHTML = `> ${msg}<br>` + l.innerHTML;
+    }
+
+    function takeTurn() {
+        let p = players[turn];
+        if(p.jailRounds > 0) {
+            p.jailRounds--;
+            log(`${p.name} is still restrained in the Dungeon! (${p.jailRounds} rounds left)`);
+            endTurn();
+            return;
+        }
+
+        let roll = Math.floor(Math.random() * 6) + 1;
+        p.pos = (p.pos + roll) % boardData.length;
+        moveToken(turn, p.pos);
+        
+        let sq = boardData[p.pos];
+        log(`${p.name} rolled a ${roll} and landed on ${sq.name}`);
+
+        handleLanding(p, sq);
+    }
+
+    function handleLanding(p, sq) {
+        const actionArea = document.getElementById('action-area');
+        actionArea.innerHTML = "";
+
+        if (p.pos === 17) { // Go to Dungeon
+            p.pos = 5;
+            p.jailRounds = 2;
+            moveToken(turn, 5);
+            log(`${p.name} was sent to the Dungeon! Must stay restrained.`);
+            endTurn();
+        } else if (sq.type === "scenario") {
+            if (!squareOwners[p.pos]) {
+                actionArea.innerHTML = `<button class="btn" onclick="buySquare(${p.pos})">Claim Scenario for $${sq.cost}</button>`;
+            } else if (squareOwners[p.pos] !== turn) {
+                log(`<strong>RENT DUE:</strong> ${p.name} must perform: ${sq.task}`);
+            }
+        } else if (sq.name === "Truth or Dare") {
+            log("Truth or Dare! Partner chooses your fate.");
+        }
+        
+        updateUI();
+    }
+
+    function buySquare(pos) {
+        let p = players[turn];
+        let sq = boardData[pos];
+        if (p.credits >= sq.cost) {
+            p.credits -= sq.cost;
+            squareOwners[pos] = turn;
+            document.getElementById(`sq-${pos}`).innerHTML += `<div class="owner-tag">Owned by ${p.name}</div>`;
+            log(`${p.name} now owns ${sq.name}`);
+            endTurn();
+        }
+    }
+
+    function endTurn() {
+        turn = turn === 0 ? 1 : 0;
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('turn-display').innerText = `${players[turn].name}'s Turn`;
+        document.getElementById('credits').innerText = players[turn].credits;
+    }
+</script>
+</body>
+</html>
